@@ -220,6 +220,11 @@ def index():
     return render_template("index.html")
 
 
+@app.route("/healthz")
+def healthz():
+    return {"status": "ok"}, 200
+
+
 @app.route("/api/trace")
 def trace():
     raw_url = request.args.get("url", "").strip()
