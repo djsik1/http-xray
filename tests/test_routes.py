@@ -36,3 +36,9 @@ def test_full_trace_against_a_real_host(client):
     assert '"stage": "tcp"' in body
     assert '"stage": "done"' in body
     assert '"status": "error"' not in body
+
+
+def test_healthz_returns_200(client):
+    response = client.get("/healthz")
+    assert response.status_code == 200
+    assert response.get_json() == {"status": "ok"}
