@@ -1,4 +1,5 @@
 # HTTP X-Ray
+[![Docker Build](https://github.com/djsik1/http-xray/actions/workflows/docker-build.yml/badge.svg)](https://github.com/djsik1/http-xray/actions/workflows/docker-build.yml)
 
 A "day in the life of a request" classroom demo for CompTIA Tech+/A+. Type a
 URL, watch it animate live through a real DNS lookup, TCP handshake,
