@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HTTP X-Ray</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div id="boot-screen">
+    <pre id="boot-log"></pre>
+    <div class="boot-skip-hint">[ click or press any key to skip ]</div>
+  </div>
+
+  <header>
+    <pre class="ascii-skull" aria-hidden="true">         .AMMMMMMMMMMA.
+       .AV. :::.:.:.::MA.
+      A' :..        : .:`A
+     A'..              . `A.
+    A' :.    :::::::::  : :`A
+    M  .    :::.:.:.:::  . .M
+    M  :   ::.:.....::.:   .M
+    V : :.::.:........:.:  :V
+   A  A:    ..:...:...:.   A A
+  .V  MA:.....:M.::.::. .:AM.M
+ A'  .VMMMMMMMMM:.:AMMMMMMMV: A
+:M .  .`VMMMMMMV.:A `VMMMMV .:M:
+ V.:.  ..`VMMMV.:AM..`VMV' .: V
+  V.  .:. .....:AMMA. . .:. .V
+   VMM...: ...:.MMMM.: .: MMV
+       `VM: . ..M.:M..:::M'
+         `M::. .:.... .::M
+          M:.  :. .... ..M
+ VK       V:  M:. M. :M .V
+          `V.:M.. M. :M.V'       </pre>
+    <div class="wordmark">HTTP X-RAY</div>
+    <div class="subtitle">// what actually happens when you hit enter<span class="blink-cursor">_</span></div>
+  </header>
+
+  <div class="ascii-divider" aria-hidden="true"></div>
+
+  <form id="trace-form">
+    <span class="prompt-glyph">&gt;</span>
+    <input id="url-input" type="text" placeholder="http://example.com" autocomplete="off" value="http://example.com">
+    <button id="go-btn" type="submit">[ GO ]</button>
+  </form>
+
+  <section class="flow" id="flow">
+    <div class="node" id="node-browser">
+      <div class="node-icon">[PC]</div>
+      <div class="node-label">Your Browser</div>
+    </div>
+
+    <div class="connector" id="conn-dns">
+      <div class="connector-line"></div>
+      <div class="packet" id="packet-dns"></div>
+      <div class="connector-label" id="label-dns"></div>
+    </div>
+
+    <div class="node" id="node-dns">
+      <div class="node-icon">[DNS]</div>
+      <div class="node-label">DNS Resolver</div>
+    </div>
+
+    <div class="connector" id="conn-server">
+      <div class="connector-line"></div>
+      <div class="packet" id="packet-server"></div>
+      <div class="connector-label" id="label-server"></div>
+    </div>
+
+    <div class="node" id="node-server">
+      <div class="node-icon">[SRV]</div>
+      <div class="node-label">Web Server</div>
+    </div>
+  </section>
+
+  <section class="panels">
+    <div class="panel log-panel">
+      <h2>Live Log</h2>
+      <div id="log"></div>
+    </div>
+
+    <div class="panel summary-panel">
+      <h2>Time Breakdown</h2>
+      <div id="summary">
+        <p class="hint">[ IDLE ] run a trace to see the timing breakdown.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="ascii-divider" aria-hidden="true"></div>
+    <div class="footer-tag">[ HTTP-XRAY v1.0 ]  &middot;  STATUS: ONLINE  &middot;  NO SECRETS, JUST PACKETS</div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
