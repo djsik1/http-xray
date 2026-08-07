@@ -33,10 +33,12 @@ app = Flask(__name__)
 # way to enforce a timeout on it.
 dns_executor = ThreadPoolExecutor(max_workers=4)
 
-STAGE_TIMEOUT = 5          # seconds, per network stage — keeps a bad URL from hanging class
-ANIMATION_PACE = 0.45      # seconds — artificial pause between stages so the animation is readable
-MAX_RESPONSE_BYTES = 65536 # cap how much of a response body we read, for demo purposes
-BODY_PREVIEW_BYTES = 500   # how much of the body we show on screen
+STAGE_TIMEOUT = 5  # seconds, per network stage — keeps a bad URL from hanging class
+ANIMATION_PACE = (
+    0.45  # seconds — artificial pause between stages so the animation is readable
+)
+MAX_RESPONSE_BYTES = 65536  # cap how much of a response body we read, for demo purposes
+BODY_PREVIEW_BYTES = 500  # how much of the body we show on screen
 
 
 def sse_event(payload: dict) -> str:
@@ -49,7 +51,9 @@ def parse_target(raw_url: str):
     parsed = urlsplit(raw_url)
 
     if parsed.scheme not in ("http", "https"):
-        raise ValueError(f"Unsupported scheme '{parsed.scheme}' — use http:// or https://")
+        raise ValueError(
+            f"Unsupported scheme '{parsed.scheme}' — use http:// or https://"
+        )
 
     host = parsed.hostname
     if not host:
@@ -67,7 +71,9 @@ def generate_trace(raw_url: str):
     try:
         scheme, host, port, path = parse_target(raw_url)
     except ValueError as exc:
-        yield sse_event({"stage": "parse", "status": "error", "detail": str(exc), "duration_ms": 0})
+        yield sse_event(
+            {"stage": "parse", "status": "error", "detail": str(exc), "duration_ms": 0}
+        )
         return
 
     sock = None
@@ -76,19 +82,25 @@ def generate_trace(raw_url: str):
     try:
         # --- Stage 1: DNS lookup ---------------------------------------
         t0 = time.perf_counter()
-        future = dns_executor.submit(socket.getaddrinfo, host, port, proto=socket.IPPROTO_TCP)
+        future = dns_executor.submit(
+            socket.getaddrinfo, host, port, proto=socket.IPPROTO_TCP
+        )
         try:
             infos = future.result(timeout=STAGE_TIMEOUT)
         except FutureTimeoutError:
-            raise TimeoutError(f"DNS lookup for '{host}' timed out after {STAGE_TIMEOUT}s")
+            raise TimeoutError(
+                f"DNS lookup for '{host}' timed out after {STAGE_TIMEOUT}s"
+            )
         ip = infos[0][4][0]
         duration_ms = (time.perf_counter() - t0) * 1000
-        yield sse_event({
-            "stage": "dns",
-            "status": "ok",
-            "detail": f"{host}  →  {ip}",
-            "duration_ms": round(duration_ms, 1),
-        })
+        yield sse_event(
+            {
+                "stage": "dns",
+                "status": "ok",
+                "detail": f"{host}  →  {ip}",
+                "duration_ms": round(duration_ms, 1),
+            }
+        )
         time.sleep(ANIMATION_PACE)
 
         # --- Stage 2: TCP handshake --------------------------------------
@@ -97,12 +109,14 @@ def generate_trace(raw_url: str):
         sock.settimeout(STAGE_TIMEOUT)
         sock.connect((ip, port))
         duration_ms = (time.perf_counter() - t0) * 1000
-        yield sse_event({
-            "stage": "tcp",
-            "status": "ok",
-            "detail": f"3-way handshake completed with {ip}:{port}",
-            "duration_ms": round(duration_ms, 1),
-        })
+        yield sse_event(
+            {
+                "stage": "tcp",
+                "status": "ok",
+                "detail": f"3-way handshake completed with {ip}:{port}",
+                "duration_ms": round(duration_ms, 1),
+            }
+        )
         time.sleep(ANIMATION_PACE)
 
         # --- Stage 3: TLS handshake (https only) ------------------------
@@ -112,12 +126,14 @@ def generate_trace(raw_url: str):
             sock = context.wrap_socket(sock, server_hostname=host)
             duration_ms = (time.perf_counter() - t0) * 1000
             cipher_name = sock.cipher()[0] if sock.cipher() else "unknown"
-            yield sse_event({
-                "stage": "tls",
-                "status": "ok",
-                "detail": f"{sock.version()}  /  {cipher_name}",
-                "duration_ms": round(duration_ms, 1),
-            })
+            yield sse_event(
+                {
+                    "stage": "tls",
+                    "status": "ok",
+                    "detail": f"{sock.version()}  /  {cipher_name}",
+                    "duration_ms": round(duration_ms, 1),
+                }
+            )
             time.sleep(ANIMATION_PACE)
 
         # --- Stage 4: send raw HTTP request -------------------------------
@@ -132,12 +148,14 @@ def generate_trace(raw_url: str):
         t0 = time.perf_counter()
         sock.sendall(request_text.encode())
         duration_ms = (time.perf_counter() - t0) * 1000
-        yield sse_event({
-            "stage": "request",
-            "status": "ok",
-            "detail": request_text,
-            "duration_ms": round(duration_ms, 1),
-        })
+        yield sse_event(
+            {
+                "stage": "request",
+                "status": "ok",
+                "detail": request_text,
+                "duration_ms": round(duration_ms, 1),
+            }
+        )
         time.sleep(ANIMATION_PACE)
 
         # --- Stage 5: read raw HTTP response ------------------------------
@@ -156,31 +174,39 @@ def generate_trace(raw_url: str):
             body = b""
         else:
             headers_text = raw[:header_end].decode(errors="replace")
-            body = raw[header_end + 4:]
+            body = raw[header_end + 4 :]
 
-        status_line = headers_text.split("\r\n", 1)[0] if headers_text else "(no response)"
+        status_line = (
+            headers_text.split("\r\n", 1)[0] if headers_text else "(no response)"
+        )
         body_preview = body[:BODY_PREVIEW_BYTES].decode(errors="replace")
 
-        yield sse_event({
-            "stage": "response",
-            "status": "ok",
-            "detail": headers_text,
-            "status_line": status_line,
-            "body_preview": body_preview,
-            "bytes_received": len(raw),
-            "duration_ms": round(duration_ms, 1),
-        })
+        yield sse_event(
+            {
+                "stage": "response",
+                "status": "ok",
+                "detail": headers_text,
+                "status_line": status_line,
+                "body_preview": body_preview,
+                "bytes_received": len(raw),
+                "duration_ms": round(duration_ms, 1),
+            }
+        )
 
         total_ms = (time.perf_counter() - total_start) * 1000
-        yield sse_event({"stage": "done", "status": "ok", "duration_ms": round(total_ms, 1)})
+        yield sse_event(
+            {"stage": "done", "status": "ok", "duration_ms": round(total_ms, 1)}
+        )
 
     except Exception as exc:
-        yield sse_event({
-            "stage": "error",
-            "status": "error",
-            "detail": f"{type(exc).__name__}: {exc}",
-            "duration_ms": 0,
-        })
+        yield sse_event(
+            {
+                "stage": "error",
+                "status": "error",
+                "detail": f"{type(exc).__name__}: {exc}",
+                "duration_ms": 0,
+            }
+        )
     finally:
         if sock is not None:
             try:
@@ -198,8 +224,17 @@ def index():
 def trace():
     raw_url = request.args.get("url", "").strip()
     if not raw_url:
-        return Response(sse_event({"stage": "parse", "status": "error", "detail": "No URL given", "duration_ms": 0}),
-                         mimetype="text/event-stream")
+        return Response(
+            sse_event(
+                {
+                    "stage": "parse",
+                    "status": "error",
+                    "detail": "No URL given",
+                    "duration_ms": 0,
+                }
+            ),
+            mimetype="text/event-stream",
+        )
 
     return Response(
         stream_with_context(generate_trace(raw_url)),
