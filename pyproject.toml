@@ -1,0 +1,11 @@
+[project]
+name = "http-xray"
+version = "0.1.0"
+description = "A day-in-the-life-of-a-request classroom demo -- DNS, TCP, TLS, and raw HTTP visualized live over SSE."
+
+[tool.commitizen]
+name = "cz_conventional_commits"
+version = "0.1.0"
+version_files = ["pyproject.toml:version"]
+tag_format = "v$version"
+update_changelog_on_bump = true
