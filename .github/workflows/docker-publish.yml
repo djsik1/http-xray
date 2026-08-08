@@ -32,3 +32,12 @@ jobs:
           context: .
           push: true
           tags: ${{ steps.tags.outputs.tags }}
+
+      - name: Sync README to Docker Hub overview
+        uses: peter-evans/dockerhub-description@v4
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: ${{ vars.DOCKERHUB_USERNAME }}/http-xray
+          short-description: "A day-in-the-life-of-a-request classroom demo -- DNS, TCP, TLS, and raw HTTP visualized live over SSE."
+          readme-filepath: ./README.md
